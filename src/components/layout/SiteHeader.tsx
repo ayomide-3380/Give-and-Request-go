@@ -1,0 +1,45 @@
+import { Link, NavLink } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+    isActive ? "bg-accent text-accent-foreground" : "hover:bg-accent hover:text-accent-foreground"
+  }`;
+
+const SiteHeader = () => {
+  return (
+    <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-16 items-center justify-between">
+        <div className="flex items-center gap-6">
+          <Link to="/" className="font-semibold text-lg tracking-tight">
+            <span className="text-gradient-primary">Give & Request Go</span>
+          </Link>
+          <nav className="hidden md:flex items-center gap-1" aria-label="Main">
+            <NavLink to="/donate" className={navLinkClass} aria-label="Donate items">
+              Donate
+            </NavLink>
+            <NavLink to="/request" className={navLinkClass} aria-label="Request items">
+              Request
+            </NavLink>
+            <NavLink to="/listings" className={navLinkClass} aria-label="Browse listings">
+              Listings
+            </NavLink>
+            <NavLink to="/profile" className={navLinkClass} aria-label="Your profile">
+              Profile
+            </NavLink>
+          </nav>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="outline" className="hidden sm:inline-flex">
+            <Link to="/listings">Browse</Link>
+          </Button>
+          <Button asChild variant="hero">
+            <Link to="/donate">Donate now</Link>
+          </Button>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+export default SiteHeader;
