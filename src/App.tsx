@@ -16,12 +16,12 @@ import SiteFooter from "./components/layout/SiteFooter";
 const queryClient = new QueryClient();
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <HelmetProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
+  <BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <HelmetProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
           <SiteHeader />
           <Routes>
             <Route path="/" element={<Index />} />
@@ -33,10 +33,10 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
           <SiteFooter />
-        </BrowserRouter>
-      </TooltipProvider>
-    </HelmetProvider>
-  </QueryClientProvider>
+        </TooltipProvider>
+      </HelmetProvider>
+    </QueryClientProvider>
+  </BrowserRouter>
 );
 
 export default App;
