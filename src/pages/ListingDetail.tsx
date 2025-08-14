@@ -197,7 +197,16 @@ const ListingDetail = () => {
             </Card>
 
             <div className="flex gap-3">
-              <Button size="lg" className="flex-1">
+              <Button 
+                size="lg" 
+                className="flex-1"
+                onClick={() => {
+                  const subject = `Request for: ${item.title}`;
+                  const body = `Hi ${item.poster.name},\n\nI'm interested in requesting "${item.title}" that you posted on Give & Request Go.\n\nCould we arrange a time for me to pick it up?\n\nThank you!`;
+                  const gmailUrl = `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(item.poster.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                  window.open(gmailUrl, '_blank');
+                }}
+              >
                 Request Item
               </Button>
               <Button variant="outline" size="lg">
