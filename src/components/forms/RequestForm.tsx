@@ -1,0 +1,163 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+const categories = [
+  "Clothing", "Furniture", "Electronics", "Books", 
+  "Toys", "Appliances", "Sports Equipment", "Kitchen Items", "Other"
+];
+
+const RequestForm = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState("");
+  const [urgency, setUrgency] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!user) {
+      setError("Please sign in to create a request");
+      return;
+    }
+
+    setSubmitting(true);
+    setError("");
+
+    try {
+      // For now, create a general request without linking to a specific listing
+      // This is a simplified approach - you might want to adjust your data model
+      const requestNote = `${title}\n\n${description}${urgency ? `\n\nUrgency: ${urgency}` : ''}`;
+
+      // Since requests table requires listing_id, we'll need to handle this differently
+      // For now, let's create a simple alert to the user
+      toast({
+        title: "Feature in Development",
+        description: "Request posting will be available once the data model is finalized.",
+      });
+
+      // Redirect for now
+      navigate('/listings');
+    } catch (error: any) {
+      setError(error.message || "Failed to create request");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (!user) {
+    return (
+      <Card className="max-w-md mx-auto">
+        <CardContent className="pt-6">
+          <Alert>
+            <AlertDescription>
+              Please <a href="/auth" className="underline">sign in</a> to create a request.
+            </AlertDescription>
+          </Alert>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="max-w-2xl mx-auto">
+      <CardHeader>
+        <CardTitle>Request an Item</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {error && (
+          <Alert variant="destructive" className="mb-6">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="title">What do you need? *</Label>
+            <Input
+              id="title"
+              placeholder="e.g., Winter coat size M, Laptop for school"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="description">Description</Label>
+            <Textarea
+              id="description"
+              placeholder="Explain why you need this item and any specific requirements..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={4}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="category">Category *</Label>
+              <Select value={category} onValueChange={setCategory} required>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat} value={cat}>
+                      {cat}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="urgency">Urgency</Label>
+              <Select value={urgency} onValueChange={setUrgency}>
+                <SelectTrigger>
+                  <SelectValue placeholder="How urgent is this?" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="low">Low - I can wait</SelectItem>
+                  <SelectItem value="medium">Medium - Within a few weeks</SelectItem>
+                  <SelectItem value="high">High - Need it soon</SelectItem>
+                  <SelectItem value="urgent">Urgent - Need it ASAP</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <Alert>
+            <AlertDescription>
+              Your request will be visible to all users. Please be respectful and provide enough detail 
+              so others can help you effectively.
+            </AlertDescription>
+          </Alert>
+
+          <Button type="submit" className="w-full" disabled={submitting || !title || !category}>
+            {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {submitting ? "Posting..." : "Post Request"}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default RequestForm;
