@@ -10,6 +10,7 @@ import NotFound from "./pages/NotFound";
 import Donate from "./pages/Donate";
 import Request from "./pages/Request";
 import Listings from "./pages/Listings";
+import ListingDetail from "./pages/ListingDetail";
 import Profile from "./pages/Profile";
 import Auth from "./pages/Auth";
 import SiteHeader from "./components/layout/SiteHeader";
@@ -31,6 +32,7 @@ const App = () => (
               <Route path="/donate" element={<Donate />} />
               <Route path="/request" element={<Request />} />
               <Route path="/listings" element={<Listings />} />
+              <Route path="/listing/:id" element={<ListingDetail />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/auth" element={<Auth />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
