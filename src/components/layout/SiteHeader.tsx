@@ -1,5 +1,7 @@
 import { Link, NavLink } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
+import { LogOut, User } from "lucide-react";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
@@ -7,6 +9,8 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 const SiteHeader = () => {
+  const { user, signOut } = useAuth();
+
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center justify-between">
@@ -33,9 +37,26 @@ const SiteHeader = () => {
           <Button asChild variant="outline" className="hidden sm:inline-flex">
             <Link to="/listings">Browse</Link>
           </Button>
-          <Button asChild variant="hero">
-            <Link to="/donate">Donate now</Link>
-          </Button>
+          {user ? (
+            <>
+              <Button asChild variant="hero">
+                <Link to="/donate">Donate now</Link>
+              </Button>
+              <Button variant="ghost" size="sm" onClick={signOut} className="gap-2">
+                <LogOut className="h-4 w-4" />
+                Sign out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button asChild variant="outline">
+                <Link to="/auth">Sign in</Link>
+              </Button>
+              <Button asChild variant="hero">
+                <Link to="/auth">Get started</Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </header>
