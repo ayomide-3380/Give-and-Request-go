@@ -1,12 +1,89 @@
+import { useState, useEffect } from "react";
 import { Seo } from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Package } from "lucide-react";
+import { ArrowLeft, Package, Trash2, Calendar, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+
+interface Donation {
+  id: number;
+  title: string;
+  description: string;
+  category: string;
+  condition: string;
+  location: string;
+  photos: string[];
+  created_at: string;
+  is_available: boolean;
+}
 
 const MyDonations = () => {
-  // Mock data - replace with actual data from Supabase
-  const donations = [];
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [donations, setDonations] = useState<Donation[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (user) {
+      fetchDonations();
+    }
+  }, [user]);
+
+  const fetchDonations = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('donations')
+        .select('*')
+        .eq('user_id', user?.id)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setDonations(data || []);
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: "Failed to fetch your donations",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const deleteDonation = async (donationId: number) => {
+    try {
+      const { error } = await supabase
+        .from('donations')
+        .delete()
+        .eq('id', donationId);
+
+      if (error) throw error;
+
+      setDonations(donations.filter(d => d.id !== donationId));
+      toast({
+        title: "Success",
+        description: "Donation deleted successfully"
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: "Failed to delete donation",
+        variant: "destructive"
+      });
+    }
+  };
+
+  if (loading) {
+    return (
+      <main className="container py-12">
+        <div className="text-center">Loading your donations...</div>
+      </main>
+    );
+  }
 
   return (
     <>
@@ -44,21 +121,77 @@ const MyDonations = () => {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {donations.map((donation) => (
               <Card key={donation.id} className="overflow-hidden">
-                <img 
-                  src={donation.images[0]} 
-                  alt={donation.title}
-                  className="w-full h-48 object-cover"
-                />
+                {donation.photos && donation.photos.length > 0 ? (
+                  <img 
+                    src={donation.photos[0]} 
+                    alt={donation.title}
+                    className="w-full h-48 object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-48 bg-muted flex items-center justify-center">
+                    <Package className="h-16 w-16 text-muted-foreground" />
+                  </div>
+                )}
                 <CardContent className="p-4">
-                  <h3 className="font-semibold text-lg mb-2">{donation.title}</h3>
-                  <p className="text-muted-foreground text-sm mb-3">{donation.description}</p>
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className="font-semibold text-lg">{donation.title}</h3>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="outline" size="sm" className="text-destructive hover:text-destructive">
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete Donation</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Are you sure you want to delete "{donation.title}"? This action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction 
+                            onClick={() => deleteDonation(donation.id)}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                  
+                  <p className="text-muted-foreground text-sm mb-3 line-clamp-2">{donation.description}</p>
+                  
+                  <div className="space-y-2 mb-4">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Calendar className="h-4 w-4" />
+                      {new Date(donation.created_at).toLocaleDateString()}
+                    </div>
+                    {donation.location && (
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <MapPin className="h-4 w-4" />
+                        {donation.location}
+                      </div>
+                    )}
+                  </div>
+
                   <div className="flex justify-between items-center">
-                    <span className="text-sm bg-green-100 text-green-800 px-2 py-1 rounded">
-                      {donation.status}
+                    <div className="flex gap-2">
+                      <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                        {donation.category}
+                      </span>
+                      <span className="text-xs bg-secondary text-secondary-foreground px-2 py-1 rounded">
+                        {donation.condition}
+                      </span>
+                    </div>
+                    <span className={`text-xs px-2 py-1 rounded ${
+                      donation.is_available 
+                        ? 'bg-green-100 text-green-800' 
+                        : 'bg-gray-100 text-gray-800'
+                    }`}>
+                      {donation.is_available ? 'Available' : 'Unavailable'}
                     </span>
-                    <Button variant="outline" size="sm">
-                      View Details
-                    </Button>
                   </div>
                 </CardContent>
               </Card>
