@@ -14,6 +14,10 @@ const AuthForm = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [matricNumber, setMatricNumber] = useState("");
+  const [faculty, setFaculty] = useState("");
+  const [department, setDepartment] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -104,7 +108,13 @@ const AuthForm = () => {
         email,
         password,
         options: {
-          emailRedirectTo: redirectUrl
+          emailRedirectTo: redirectUrl,
+          data: {
+            full_name: fullName,
+            matric_number: matricNumber,
+            faculty: faculty,
+            department: department
+          }
         }
       });
 
@@ -244,6 +254,18 @@ const AuthForm = () => {
               <TabsContent value="signup">
                 <form onSubmit={handleSignUp} className="space-y-4">
                   <div className="space-y-2">
+                    <Label htmlFor="full-name">Full Name</Label>
+                    <Input
+                      id="full-name"
+                      type="text"
+                      placeholder="Enter your full name"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-2">
                     <Label htmlFor="signup-email">Email</Label>
                     <Input
                       id="signup-email"
@@ -251,6 +273,42 @@ const AuthForm = () => {
                       placeholder="Enter your email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="matric-number">Matric Number</Label>
+                    <Input
+                      id="matric-number"
+                      type="text"
+                      placeholder="Enter your matric number"
+                      value={matricNumber}
+                      onChange={(e) => setMatricNumber(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="faculty">Faculty</Label>
+                    <Input
+                      id="faculty"
+                      type="text"
+                      placeholder="Enter your faculty"
+                      value={faculty}
+                      onChange={(e) => setFaculty(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="department">Department</Label>
+                    <Input
+                      id="department"
+                      type="text"
+                      placeholder="Enter your department"
+                      value={department}
+                      onChange={(e) => setDepartment(e.target.value)}
                       required
                     />
                   </div>
