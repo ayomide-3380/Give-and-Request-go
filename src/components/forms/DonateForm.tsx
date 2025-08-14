@@ -88,6 +88,8 @@ const DonateForm = () => {
       const photoUrls = await uploadPhotos();
 
       // Create donation listing
+      console.log('Submitting donation with:', { title, description, category, condition, location, photoUrls });
+      
       const { error } = await supabase
         .from('donations')
         .insert({
