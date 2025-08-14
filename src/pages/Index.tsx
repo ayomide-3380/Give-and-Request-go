@@ -57,9 +57,14 @@ const Index = () => {
 
         <section>
           <div className="container py-16">
-            <h2 className="text-2xl font-semibold">How it works</h2>
+            <h2 className="text-2xl font-semibold">Our Mission</h2>
+            <p className="mt-4 text-lg text-muted-foreground max-w-3xl">
+              We believe every student deserves access to quality educational resources without financial barriers. 
+              Our platform empowers students to share, request, and access academic materials cost-effectively, 
+              building a supportive community where knowledge and resources flow freely to help everyone succeed.
+            </p>
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {[{title: "List an item", desc: "Post items you want to give away with photos and details."}, {title:"Request help", desc:"Share what you need and get help from neighbors."}, {title:"Connect", desc:"Chat and arrange safe, local pickup or drop-off."}].map((card, i) => (
+              {[{title: "Share Resources", desc: "Help fellow students by donating books, supplies, and equipment you no longer need."}, {title:"Access Materials", desc:"Request textbooks, calculators, and study materials at zero cost."}, {title:"Build Community", desc:"Connect with peers and create a supportive academic environment together."}].map((card, i) => (
                 <article key={i} className="rounded-lg border bg-card p-6 shadow-elevate interactive-scale">
                   <h3 className="font-medium">{card.title}</h3>
                   <p className="mt-2 text-muted-foreground text-sm">{card.desc}</p>
