@@ -42,9 +42,11 @@ export type Database = {
           contact: string | null
           created_at: string | null
           description: string | null
+          email: string | null
           id: number
           is_available: boolean | null
           location: string | null
+          phone: string | null
           photos: string[] | null
           title: string
           user_id: string
@@ -55,9 +57,11 @@ export type Database = {
           contact?: string | null
           created_at?: string | null
           description?: string | null
+          email?: string | null
           id?: never
           is_available?: boolean | null
           location?: string | null
+          phone?: string | null
           photos?: string[] | null
           title: string
           user_id: string
@@ -68,9 +72,11 @@ export type Database = {
           contact?: string | null
           created_at?: string | null
           description?: string | null
+          email?: string | null
           id?: never
           is_available?: boolean | null
           location?: string | null
+          phone?: string | null
           photos?: string[] | null
           title?: string
           user_id?: string

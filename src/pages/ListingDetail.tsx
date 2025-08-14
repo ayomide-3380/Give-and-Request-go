@@ -1,8 +1,10 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import { Seo } from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, MapPin, User, Phone, Mail } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import textbooks1 from "@/assets/textbooks-1.jpg";
 import textbooks2 from "@/assets/textbooks-2.jpg";
 import textbooks3 from "@/assets/textbooks-3.jpg";
@@ -100,9 +102,63 @@ const sample = [
 const ListingDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [item, setItem] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchItemDetails();
+  }, [id]);
+
+  const fetchItemDetails = async () => {
+    try {
+      // First check if it's a sample item
+      const sampleItem = sample.find(item => item.id === id);
+      if (sampleItem) {
+        setItem(sampleItem);
+        setLoading(false);
+        return;
+      }
+
+      // If not a sample item, fetch from database
+      const { data, error } = await supabase
+        .from('donations')
+        .select('*')
+        .eq('id', parseInt(id || '0'))
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        setItem({
+          id: data.id.toString(),
+          title: data.title,
+          desc: data.description || '',
+          location: data.location || '',
+          photos: data.photos || [],
+          poster: {
+            name: 'Posted by user',
+            email: data.email || '',
+            phone: data.phone || ''
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching item:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
   
-  const item = sample.find(item => item.id === id);
-  
+  if (loading) {
+    return (
+      <main className="container py-12">
+        <div className="text-center">
+          <p className="text-muted-foreground">Loading item details...</p>
+        </div>
+      </main>
+    );
+  }
+
   if (!item) {
     return (
       <main className="container py-12">

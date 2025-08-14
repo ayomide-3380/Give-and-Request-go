@@ -27,6 +27,7 @@ const DonateForm = () => {
   const [category, setCategory] = useState("");
   const [condition, setCondition] = useState("");
   const [location, setLocation] = useState("");
+  const [phone, setPhone] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -88,7 +89,7 @@ const DonateForm = () => {
       const photoUrls = await uploadPhotos();
 
       // Create donation listing
-      console.log('Submitting donation with:', { title, description, category, condition, location, photoUrls });
+      console.log('Submitting donation with:', { title, description, category, condition, location, phone, photoUrls });
       
       const { error } = await supabase
         .from('donations')
@@ -98,6 +99,8 @@ const DonateForm = () => {
           category,
           condition,
           location,
+          phone,
+          email: user.email,
           photos: photoUrls,
           user_id: user.id
         });
@@ -200,13 +203,34 @@ const DonateForm = () => {
             </div>
           </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="location">Location</Label>
+              <Input
+                id="location"
+                placeholder="Where can people pick this up?"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="phone">Phone Number</Label>
+              <Input
+                id="phone"
+                placeholder="Your contact number"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </div>
+          </div>
+
           <div className="space-y-2">
-            <Label htmlFor="location">Location</Label>
+            <Label>Email (Auto-filled)</Label>
             <Input
-              id="location"
-              placeholder="Where can people pick this up?"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
+              value={user?.email || ''}
+              disabled
+              className="bg-muted"
             />
           </div>
 
