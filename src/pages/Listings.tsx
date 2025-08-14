@@ -1,8 +1,9 @@
 import { Seo } from "@/components/Seo";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import textbooks1 from "@/assets/textbooks-1.jpg";
 import textbooks2 from "@/assets/textbooks-2.jpg";
 import textbooks3 from "@/assets/textbooks-3.jpg";
@@ -89,12 +90,48 @@ const Listings = () => {
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [donations, setDonations] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchDonations();
+  }, []);
+
+  const fetchDonations = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('donations')
+        .select('*')
+        .eq('is_available', true)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setDonations(data || []);
+    } catch (error) {
+      console.error('Error fetching donations:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleItemClick = (itemId: string) => {
     navigate(`/listing/${itemId}`);
   };
 
-  const filteredItems = sample.filter(item => {
+  // Combine sample data with real donations
+  const allItems = [
+    ...sample,
+    ...donations.map(donation => ({
+      id: donation.id.toString(),
+      title: donation.title,
+      desc: donation.description || '',
+      location: donation.location || '',
+      category: donation.category,
+      photos: donation.photos || []
+    }))
+  ];
+
+  const filteredItems = allItems.filter(item => {
     const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
     const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
                          item.desc.toLowerCase().includes(searchQuery.toLowerCase());
@@ -149,31 +186,43 @@ const Listings = () => {
                 </div>
               </div>
 
-              <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredItems.map((item, i) => (
-                  <article 
-                    key={i} 
-                    onClick={() => handleItemClick(item.id)}
-                    className="rounded-lg border bg-card overflow-hidden shadow-elevate interactive-scale cursor-pointer hover:shadow-lg transition-shadow"
-                  >
-                    <div className="grid grid-cols-3 gap-1 mb-4">
-                      {item.photos.map((photo, photoIndex) => (
-                        <img 
-                          key={photoIndex}
-                          src={photo} 
-                          alt={`${item.title} photo ${photoIndex + 1}`}
-                          className="w-full h-20 object-cover rounded"
-                        />
-                      ))}
-                    </div>
-                    <div className="p-5 pt-0">
-                      <h2 className="font-medium">{item.title}</h2>
-                      <p className="text-sm text-muted-foreground mt-1">{item.desc}</p>
-                      <p className="text-xs text-muted-foreground mt-3">{item.location}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
+              {loading ? (
+                <div className="text-center py-12">
+                  <p className="text-muted-foreground">Loading items...</p>
+                </div>
+              ) : (
+                <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                  {filteredItems.map((item, i) => (
+                    <article 
+                      key={i} 
+                      onClick={() => handleItemClick(item.id)}
+                      className="rounded-lg border bg-card overflow-hidden shadow-elevate interactive-scale cursor-pointer hover:shadow-lg transition-shadow"
+                    >
+                      {item.photos && item.photos.length > 0 ? (
+                        <div className="grid grid-cols-3 gap-1 mb-4">
+                          {item.photos.slice(0, 3).map((photo, photoIndex) => (
+                            <img 
+                              key={photoIndex}
+                              src={photo} 
+                              alt={`${item.title} photo ${photoIndex + 1}`}
+                              className="w-full h-20 object-cover rounded"
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="h-20 bg-muted rounded mb-4 flex items-center justify-center">
+                          <p className="text-muted-foreground text-sm">No image</p>
+                        </div>
+                      )}
+                      <div className="p-5 pt-0">
+                        <h2 className="font-medium">{item.title}</h2>
+                        <p className="text-sm text-muted-foreground mt-1">{item.desc}</p>
+                        <p className="text-xs text-muted-foreground mt-3">{item.location}</p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
 
               {filteredItems.length === 0 && (
                 <div className="text-center py-12">

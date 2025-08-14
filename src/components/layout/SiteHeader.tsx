@@ -1,7 +1,8 @@
 import { Link, NavLink } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { LogOut, User } from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
+import { useState } from "react";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
@@ -10,6 +11,7 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 
 const SiteHeader = () => {
   const { user, signOut } = useAuth();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -37,28 +39,112 @@ const SiteHeader = () => {
           <Button asChild variant="outline" className="hidden sm:inline-flex">
             <Link to="/listings">Browse</Link>
           </Button>
-          {user ? (
-            <>
-              <Button asChild variant="hero">
-                <Link to="/donate">Donate now</Link>
-              </Button>
-              <Button variant="ghost" size="sm" onClick={signOut} className="gap-2">
-                <LogOut className="h-4 w-4" />
-                Sign out
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button asChild variant="outline">
-                <Link to="/auth">Sign in</Link>
-              </Button>
-              <Button asChild variant="hero">
-                <Link to="/auth">Get started</Link>
-              </Button>
-            </>
-          )}
+          <div className="hidden md:flex items-center gap-2">
+            {user ? (
+              <>
+                <Button asChild variant="hero">
+                  <Link to="/donate">Donate now</Link>
+                </Button>
+                <Button variant="ghost" size="sm" onClick={signOut} className="gap-2">
+                  <LogOut className="h-4 w-4" />
+                  Sign out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button asChild variant="outline">
+                  <Link to="/auth">Sign in</Link>
+                </Button>
+                <Button asChild variant="hero">
+                  <Link to="/auth">Get started</Link>
+                </Button>
+              </>
+            )}
+          </div>
+          
+          {/* Mobile menu button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="md:hidden"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
         </div>
       </div>
+
+      {/* Mobile menu */}
+      {isMobileMenuOpen && (
+        <div className="md:hidden border-t bg-background">
+          <nav className="container py-4 space-y-2">
+            <NavLink 
+              to="/donate" 
+              className={navLinkClass} 
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Donate
+            </NavLink>
+            <NavLink 
+              to="/request" 
+              className={navLinkClass}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Request
+            </NavLink>
+            <NavLink 
+              to="/listings" 
+              className={navLinkClass}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Listings
+            </NavLink>
+            <NavLink 
+              to="/profile" 
+              className={navLinkClass}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Profile
+            </NavLink>
+            
+            <div className="pt-4 space-y-2">
+              {user ? (
+                <>
+                  <Button asChild variant="hero" className="w-full">
+                    <Link to="/donate" onClick={() => setIsMobileMenuOpen(false)}>
+                      Donate now
+                    </Link>
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    onClick={() => {
+                      signOut();
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="w-full gap-2"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Sign out
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button asChild variant="outline" className="w-full">
+                    <Link to="/auth" onClick={() => setIsMobileMenuOpen(false)}>
+                      Sign in
+                    </Link>
+                  </Button>
+                  <Button asChild variant="hero" className="w-full">
+                    <Link to="/auth" onClick={() => setIsMobileMenuOpen(false)}>
+                      Get started
+                    </Link>
+                  </Button>
+                </>
+              )}
+            </div>
+          </nav>
+        </div>
+      )}
     </header>
   );
 };
