@@ -119,31 +119,54 @@ const ListingDetail = () => {
         return;
       }
 
-      // If not a sample item, fetch from database
-      const { data, error } = await supabase
-        .from('donations')
-        .select('*')
-        .eq('id', parseInt(id || '0'))
-        .single();
+      // If not a sample item, fetch from the secure public donations function
+      const { data: publicData, error: publicError } = await supabase
+        .rpc('get_public_donations');
 
-      if (error) throw error;
+      if (publicError) throw publicError;
 
-      if (data) {
-        setItem({
-          id: data.id.toString(),
-          title: data.title,
-          desc: data.description || '',
-          location: data.location || '',
-          photos: data.photos || [],
-          poster: {
-            name: 'Posted by user',
-            email: data.email || '',
-            phone: data.phone || ''
-          }
-        });
+      // Find the specific donation by ID
+      const donation = publicData?.find(d => d.id.toString() === id);
+      
+      if (!donation) {
+        setItem(null);
+        setLoading(false);
+        return;
       }
+
+      // Try to get contact info if user owns this donation
+      let contactInfo = { email: '', phone: '', contact: '' };
+      try {
+        const { data: contactData, error: contactError } = await supabase
+          .from('donations')
+          .select('email, phone, contact')
+          .eq('id', donation.id)
+          .eq('user_id', (await supabase.auth.getUser()).data.user?.id)
+          .maybeSingle();
+        
+        if (!contactError && contactData) {
+          contactInfo = contactData;
+        }
+      } catch (contactError) {
+        // User doesn't own this donation or no contact access
+        console.log('No contact access for this donation');
+      }
+
+      setItem({
+        id: donation.id.toString(),
+        title: donation.title,
+        desc: donation.description || '',
+        location: donation.location || '',
+        photos: donation.photos || [],
+        poster: {
+          name: contactInfo.email ? 'Your donation' : 'Posted by user',
+          email: contactInfo.email || 'Contact through platform',
+          phone: contactInfo.phone || 'Contact through platform'
+        }
+      });
     } catch (error) {
       console.error('Error fetching item:', error);
+      setItem(null);
     } finally {
       setLoading(false);
     }
