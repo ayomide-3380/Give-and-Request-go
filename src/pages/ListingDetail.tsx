@@ -111,30 +111,38 @@ const ListingDetail = () => {
 
   const fetchItemDetails = async () => {
     try {
-      console.log('🔍 Fetching details for ID:', id);
+      console.log('🔍 Fetching details for ID:', id, 'Type:', typeof id);
       
-      // First check if it's a sample item
-      const sampleItem = sample.find(item => item.id === id);
-      if (sampleItem) {
-        console.log('✅ Found sample item:', sampleItem.title);
-        setItem(sampleItem);
-        setLoading(false);
-        return;
-      }
-
-      // If not a sample item, fetch from the secure public donations function
+      // First fetch from the secure public donations function
       const { data: publicData, error: publicError } = await supabase
         .rpc('get_public_donations');
 
       if (publicError) throw publicError;
       
-      console.log('📦 Available donations:', publicData?.map(d => ({id: d.id, title: d.title})));
+      console.log('📦 Available donations:', publicData?.map(d => ({id: d.id, title: d.title, type: typeof d.id})));
+
+      // Convert id to number for comparison since donation IDs are integers
+      const numericId = parseInt(id || '0');
+      console.log('🔢 Converting ID to number:', numericId);
 
       // Find the specific donation by ID
-      const donation = publicData?.find(d => d.id.toString() === id || d.id === parseInt(id || '0'));
-      console.log('🎯 Looking for donation with ID:', id, 'Found:', donation?.title || 'Not found');
+      const donation = publicData?.find(d => d.id === numericId);
+      console.log('🎯 Looking for donation with numeric ID:', numericId, 'Found:', donation?.title || 'Not found');
       
-      if (!donation) {
+      if (donation) {
+        console.log('✅ Found database donation:', donation.title);
+        // Process the database donation...
+      } else {
+        console.log('🔍 No database donation found, checking sample items...');
+        // Only check sample items if no database donation found
+        const sampleItem = sample.find(item => item.id === id);
+        if (sampleItem) {
+          console.log('✅ Found sample item:', sampleItem.title);
+          setItem(sampleItem);
+          setLoading(false);
+          return;
+        }
+        
         console.log('❌ No donation found for ID:', id);
         setItem(null);
         setLoading(false);
