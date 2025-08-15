@@ -3,7 +3,7 @@ import { Seo } from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, Package, Trash2, Calendar, MapPin } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -24,6 +24,7 @@ interface Donation {
 const MyDonations = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [donations, setDonations] = useState<Donation[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -176,7 +177,7 @@ const MyDonations = () => {
                     )}
                   </div>
 
-                  <div className="flex justify-between items-center">
+                  <div className="flex justify-between items-center mb-4">
                     <div className="flex gap-2">
                       <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
                         {donation.category}
@@ -193,6 +194,14 @@ const MyDonations = () => {
                       {donation.is_available ? 'Available' : 'Unavailable'}
                     </span>
                   </div>
+
+                  <Button 
+                    onClick={() => navigate(`/listing/${donation.id}`)}
+                    variant="outline" 
+                    className="w-full"
+                  >
+                    View Details
+                  </Button>
                 </CardContent>
               </Card>
             ))}
