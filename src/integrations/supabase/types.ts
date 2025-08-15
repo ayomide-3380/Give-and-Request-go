@@ -398,7 +398,54 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_donations: {
+        Row: {
+          category: string | null
+          condition: string | null
+          contact: string | null
+          created_at: string | null
+          description: string | null
+          email: string | null
+          id: number | null
+          is_available: boolean | null
+          location: string | null
+          phone: string | null
+          photos: string[] | null
+          title: string | null
+          user_id: string | null
+        }
+        Insert: {
+          category?: string | null
+          condition?: string | null
+          contact?: never
+          created_at?: string | null
+          description?: string | null
+          email?: never
+          id?: number | null
+          is_available?: boolean | null
+          location?: string | null
+          phone?: never
+          photos?: string[] | null
+          title?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          category?: string | null
+          condition?: string | null
+          contact?: never
+          created_at?: string | null
+          description?: string | null
+          email?: never
+          id?: number | null
+          is_available?: boolean | null
+          location?: string | null
+          phone?: never
+          photos?: string[] | null
+          title?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {

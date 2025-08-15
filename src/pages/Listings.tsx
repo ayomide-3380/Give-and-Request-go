@@ -100,9 +100,8 @@ const Listings = () => {
   const fetchDonations = async () => {
     try {
       const { data, error } = await supabase
-        .from('donations')
+        .from('public_donations')
         .select('*')
-        .eq('is_available', true)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
