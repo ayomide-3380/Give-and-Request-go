@@ -136,19 +136,26 @@ const ListingDetail = () => {
 
       // Try to get contact info if user owns this donation
       let contactInfo = { email: '', phone: '', contact: '' };
+      let isOwner = false;
+      
       try {
-        const { data: contactData, error: contactError } = await supabase
-          .from('donations')
-          .select('email, phone, contact')
-          .eq('id', donation.id)
-          .eq('user_id', (await supabase.auth.getUser()).data.user?.id)
-          .maybeSingle();
+        const { data: { user } } = await supabase.auth.getUser();
         
-        if (!contactError && contactData) {
-          contactInfo = contactData;
+        if (user && donation.user_id === user.id) {
+          isOwner = true;
+          // User owns this donation, get contact info from secure table
+          const { data: contactData, error: contactError } = await supabase
+            .from('donations')
+            .select('email, phone, contact')
+            .eq('id', donation.id)
+            .eq('user_id', user.id)
+            .maybeSingle();
+          
+          if (!contactError && contactData) {
+            contactInfo = contactData;
+          }
         }
       } catch (contactError) {
-        // User doesn't own this donation or no contact access
         console.log('No contact access for this donation');
       }
 
@@ -159,9 +166,9 @@ const ListingDetail = () => {
         location: donation.location || '',
         photos: donation.photos || [],
         poster: {
-          name: contactInfo.email ? 'Your donation' : 'Posted by user',
-          email: contactInfo.email || 'Contact through platform',
-          phone: contactInfo.phone || 'Contact through platform'
+          name: isOwner ? 'Your donation' : 'Posted by user',
+          email: contactInfo.email || (isOwner ? 'No email provided' : 'Contact through platform'),
+          phone: contactInfo.phone || (isOwner ? 'No phone provided' : 'Contact through platform')
         }
       });
     } catch (error) {
