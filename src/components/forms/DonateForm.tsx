@@ -13,8 +13,14 @@ import { Loader2, Upload, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const categories = [
-  "Clothing", "Furniture", "Electronics", "Books", 
-  "Toys", "Appliances", "Sports Equipment", "Kitchen Items", "Other"
+  "Books",
+  "Books & Stationery", 
+  "Calculators",
+  "Lab Equipment",
+  "Lecture Notes",
+  "Reference Materials",
+  "Study Materials",
+  "Writing Tools"
 ];
 
 const DonateForm = () => {
