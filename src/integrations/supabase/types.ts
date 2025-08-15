@@ -398,56 +398,24 @@ export type Database = {
       }
     }
     Views: {
-      public_donations: {
-        Row: {
-          category: string | null
-          condition: string | null
-          contact: string | null
-          created_at: string | null
-          description: string | null
-          email: string | null
-          id: number | null
-          is_available: boolean | null
-          location: string | null
-          phone: string | null
-          photos: string[] | null
-          title: string | null
-          user_id: string | null
-        }
-        Insert: {
-          category?: string | null
-          condition?: string | null
-          contact?: never
-          created_at?: string | null
-          description?: string | null
-          email?: never
-          id?: number | null
-          is_available?: boolean | null
-          location?: string | null
-          phone?: never
-          photos?: string[] | null
-          title?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          category?: string | null
-          condition?: string | null
-          contact?: never
-          created_at?: string | null
-          description?: string | null
-          email?: never
-          id?: number | null
-          is_available?: boolean | null
-          location?: string | null
-          phone?: never
-          photos?: string[] | null
-          title?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
+      get_public_donations: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category: string
+          condition: string
+          created_at: string
+          description: string
+          id: number
+          is_available: boolean
+          location: string
+          photos: string[]
+          title: string
+          user_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

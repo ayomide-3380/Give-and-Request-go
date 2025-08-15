@@ -100,9 +100,7 @@ const Listings = () => {
   const fetchDonations = async () => {
     try {
       const { data, error } = await supabase
-        .from('public_donations')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .rpc('get_public_donations');
 
       if (error) throw error;
       setDonations(data || []);
