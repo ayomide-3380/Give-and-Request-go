@@ -111,9 +111,12 @@ const ListingDetail = () => {
 
   const fetchItemDetails = async () => {
     try {
+      console.log('🔍 Fetching details for ID:', id);
+      
       // First check if it's a sample item
       const sampleItem = sample.find(item => item.id === id);
       if (sampleItem) {
+        console.log('✅ Found sample item:', sampleItem.title);
         setItem(sampleItem);
         setLoading(false);
         return;
@@ -124,11 +127,15 @@ const ListingDetail = () => {
         .rpc('get_public_donations');
 
       if (publicError) throw publicError;
+      
+      console.log('📦 Available donations:', publicData?.map(d => ({id: d.id, title: d.title})));
 
       // Find the specific donation by ID
       const donation = publicData?.find(d => d.id.toString() === id || d.id === parseInt(id || '0'));
+      console.log('🎯 Looking for donation with ID:', id, 'Found:', donation?.title || 'Not found');
       
       if (!donation) {
+        console.log('❌ No donation found for ID:', id);
         setItem(null);
         setLoading(false);
         return;
