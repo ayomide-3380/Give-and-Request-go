@@ -126,7 +126,7 @@ const ListingDetail = () => {
       if (publicError) throw publicError;
 
       // Find the specific donation by ID
-      const donation = publicData?.find(d => d.id.toString() === id);
+      const donation = publicData?.find(d => d.id.toString() === id || d.id === parseInt(id || '0'));
       
       if (!donation) {
         setItem(null);
