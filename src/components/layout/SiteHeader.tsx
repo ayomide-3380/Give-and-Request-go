@@ -1,8 +1,9 @@
 import { Link, NavLink } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { LogOut, Menu, X } from "lucide-react";
+import { LogOut, Menu, X, User as UserIcon, Shield } from "lucide-react";
 import { useState } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
@@ -42,6 +43,22 @@ const SiteHeader = () => {
           <div className="hidden md:flex items-center gap-2">
             {user ? (
               <>
+                <Link to="/profile" className="flex items-center gap-2 mr-2">
+                  <Avatar className="h-8 w-8 border border-primary/10 hover:border-primary/30 transition-colors">
+                    <AvatarImage src={user.profilePicture} className="object-cover" />
+                    <AvatarFallback className="text-xs bg-primary/5 text-primary">
+                      {user.fullName?.split(' ').map(n => n[0]).join('').toUpperCase() || 'U'}
+                    </AvatarFallback>
+                  </Avatar>
+                </Link>
+                {user.role === 'admin' && (
+                  <Button asChild variant="outline" className="gap-2 mr-2 border-primary/20 text-primary">
+                    <Link to="/admin">
+                      <Shield className="h-4 w-4" />
+                      Admin
+                    </Link>
+                  </Button>
+                )}
                 <Button asChild variant="hero">
                   <Link to="/donate">Donate now</Link>
                 </Button>
@@ -110,6 +127,26 @@ const SiteHeader = () => {
             <div className="pt-4 space-y-2">
               {user ? (
                 <>
+                  <div className="flex items-center gap-3 px-3 py-2 mb-2">
+                    <Avatar className="h-10 w-10 border border-primary/10">
+                      <AvatarImage src={user.profilePicture} className="object-cover" />
+                      <AvatarFallback className="text-sm bg-primary/5 text-primary">
+                        {user.fullName?.split(' ').map(n => n[0]).join('').toUpperCase() || 'U'}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium">{user.fullName}</span>
+                      <span className="text-xs text-muted-foreground">{user.email}</span>
+                    </div>
+                  </div>
+                  {user.role === 'admin' && (
+                    <Button asChild variant="outline" className="w-full gap-2 mb-2 border-primary/20 text-primary">
+                      <Link to="/admin" onClick={() => setIsMobileMenuOpen(false)}>
+                        <Shield className="h-4 w-4" />
+                        Admin Dashboard
+                      </Link>
+                    </Button>
+                  )}
                   <Button asChild variant="hero" className="w-full">
                     <Link to="/donate" onClick={() => setIsMobileMenuOpen(false)}>
                       Donate now

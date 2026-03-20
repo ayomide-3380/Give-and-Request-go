@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,35 +32,67 @@ const RequestForm = () => {
   const [category, setCategory] = useState("");
   const [urgency, setUrgency] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!user) {
-      setError("Please sign in to create a request");
+      toast({
+        title: "Error",
+        description: "Please sign in to create a request",
+        variant: "destructive"
+      });
       return;
     }
 
     setSubmitting(true);
-    setError("");
 
     try {
-      // For now, create a general request without linking to a specific listing
-      // This is a simplified approach - you might want to adjust your data model
-      const requestNote = `${title}\n\n${description}${urgency ? `\n\nUrgency: ${urgency}` : ''}`;
+      const requestData = {
+        title,
+        description,
+        category,
+        urgency,
+        userEmail: user.email,
+        requester_name: user.fullName,
+      };
 
-      // Since requests table requires listing_id, we'll need to handle this differently
-      // For now, let's create a simple alert to the user
-      toast({
-        title: "Feature in Development",
-        description: "Request posting will be available once the data model is finalized.",
+      const res = await fetch("http://localhost:8000/requests", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(requestData)
       });
 
-      // Redirect for now
-      navigate('/listings');
+      if (!res.ok) {
+        throw new Error("Failed to submit request");
+      }
+
+      toast({
+        title: "Request Posted",
+        description: "Your request has been shared with the community.",
+      });
+
+      // Clear form
+      setTitle("");
+      setDescription("");
+      setCategory("");
+      setUrgency("");
+      
+      // Redirect to the new request detail page if we have an ID
+      const data = await res.json();
+      if (data.request?.id) {
+        navigate(`/request-detail/${data.request.id}`);
+      } else {
+        navigate('/request');
+      }
     } catch (error: any) {
-      setError(error.message || "Failed to create request");
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create request",
+        variant: "destructive"
+      });
     } finally {
       setSubmitting(false);
     }
@@ -87,12 +118,6 @@ const RequestForm = () => {
         <CardTitle>Request an Item</CardTitle>
       </CardHeader>
       <CardContent>
-        {error && (
-          <Alert variant="destructive" className="mb-6">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="title">What do you need? *</Label>

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +22,15 @@ const categories = [
   "Writing Tools"
 ];
 
+const fileToBase64 = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = (error) => reject(error);
+  });
+};
+
 const DonateForm = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -36,16 +44,18 @@ const DonateForm = () => {
   const [phone, setPhone] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
   const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState("");
 
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
     if (photos.length + files.length > 5) {
-      setError("Maximum 5 photos allowed");
+      toast({
+        title: "Error",
+        description: "Maximum 5 photos allowed",
+        variant: "destructive"
+      });
       return;
     }
     setPhotos([...photos, ...files]);
-    setError("");
   };
 
   const removePhoto = (index: number) => {
@@ -55,63 +65,65 @@ const DonateForm = () => {
   const uploadPhotos = async (): Promise<string[]> => {
     if (!user || photos.length === 0) return [];
 
-    const uploadedUrls: string[] = [];
-    
-    for (const photo of photos) {
-      const fileExt = photo.name.split('.').pop();
-      const fileName = `${user.id}/${Date.now()}.${fileExt}`;
-      
-      const { error } = await supabase.storage
-        .from('donation-photos')
-        .upload(fileName, photo);
-
-      if (error) {
-        throw new Error(`Failed to upload photo: ${error.message}`);
-      }
-
-      const { data } = supabase.storage
-        .from('donation-photos')
-        .getPublicUrl(fileName);
-      
-      uploadedUrls.push(data.publicUrl);
+    try {
+      const base64Photos = await Promise.all(photos.map(photo => fileToBase64(photo)));
+      return base64Photos;
+    } catch (error) {
+      console.error("Error converting photos to base64:", error);
+      return [];
     }
-
-    return uploadedUrls;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!user) {
-      setError("Please sign in to create a donation");
+      toast({
+        title: "Error",
+        description: "Please sign in to create a donation",
+        variant: "destructive"
+      });
       return;
     }
 
     setUploading(true);
-    setError("");
 
     try {
-      // Upload photos first
+      // Convert photos to base64 strings
       const photoUrls = await uploadPhotos();
 
-      // Create donation listing
-      console.log('Submitting donation with:', { title, description, category, condition, location, phone, photoUrls });
-      
-      const { error } = await supabase
-        .from('donations')
-        .insert({
-          title,
-          description,
-          category,
-          condition,
-          location,
-          phone,
-          email: user.email,
-          photos: photoUrls,
-          user_id: user.id
-        });
+      const donationData = {
+        title,
+        description,
+        category,
+        condition,
+        location,
+        phone,
+        photos: photoUrls,
+        userId: user.id,
+        userEmail: user.email
+      };
 
-      if (error) throw error;
+      const res = await fetch("http://localhost:8000/donations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(donationData)
+      });
+
+      if (!res.ok) {
+        let errorMessage = "Failed to post donation";
+        try {
+          const data = await res.json();
+          errorMessage = data.message || errorMessage;
+        } catch (jsonError) {
+          const textError = await res.text();
+          console.error("Server returned non-JSON error:", textError);
+          errorMessage = `Server Error: ${res.status} ${res.statusText}. See console for details.`;
+        }
+        throw new Error(errorMessage);
+      }
 
       toast({
         title: "Success!",
@@ -120,7 +132,11 @@ const DonateForm = () => {
 
       navigate('/listings');
     } catch (error: any) {
-      setError(error.message || "Failed to create donation");
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create donation",
+        variant: "destructive"
+      });
     } finally {
       setUploading(false);
     }
@@ -146,12 +162,6 @@ const DonateForm = () => {
         <CardTitle>Donate an Item</CardTitle>
       </CardHeader>
       <CardContent>
-        {error && (
-          <Alert variant="destructive" className="mb-6">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="title">Title *</Label>

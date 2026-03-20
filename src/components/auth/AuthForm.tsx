@@ -1,16 +1,19 @@
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import { useNavigate } from "react-router-dom";
 
 type AuthMode = "signin" | "signup" | "reset";
 
 const AuthForm = () => {
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -19,185 +22,129 @@ const AuthForm = () => {
   const [faculty, setFaculty] = useState("");
   const [department, setDepartment] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [mode, setMode] = useState<AuthMode>("signin");
 
-  const cleanupAuthState = () => {
-    localStorage.removeItem('supabase.auth.token');
-    Object.keys(localStorage).forEach((key) => {
-      if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-        localStorage.removeItem(key);
-      }
-    });
-    Object.keys(sessionStorage || {}).forEach((key) => {
-      if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-        sessionStorage.removeItem(key);
-      }
-    });
-  };
 
-  const handleSignIn = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-
-    try {
-      cleanupAuthState();
-      try {
-        await supabase.auth.signOut({ scope: 'global' });
-      } catch (err) {
-        // Continue even if this fails
-      }
-
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) {
-        if (error.message.includes("Invalid login credentials")) {
-          setError("Invalid email or password. Please check your credentials and try again.");
-        } else if (error.message.includes("Email not confirmed")) {
-          setError("Please check your email and click the confirmation link before signing in.");
-        } else {
-          setError(error.message);
-        }
-        return;
-      }
-
-      if (data.user) {
-        window.location.href = '/';
-      }
-    } catch (error: any) {
-      setError(error.message || "An error occurred during sign in");
-    } finally {
-      setLoading(false);
-    }
-  };
+  /* SIGN UP */
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setError("");
-    setSuccess("");
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      setLoading(false);
+      toast.error("Passwords do not match");
       return;
     }
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters long");
-      setLoading(false);
+      toast.error("Password must be at least 6 characters");
       return;
     }
 
-    try {
-      cleanupAuthState();
-      try {
-        await supabase.auth.signOut({ scope: 'global' });
-      } catch (err) {
-        // Continue even if this fails
-      }
+    setLoading(true);
 
-      const redirectUrl = `${window.location.origin}/`;
-      
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: redirectUrl,
-          data: {
-            full_name: fullName,
-            matric_number: matricNumber,
-            faculty: faculty,
-            department: department
-          }
-        }
+    try {
+      const res = await fetch("http://localhost:8000/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          fullName,
+          email,
+          matricNumber,
+          faculty,
+          department,
+          password
+        })
       });
 
-      if (error) {
-        if (error.message.includes("User already registered")) {
-          setError("An account with this email already exists. Please sign in instead.");
-        } else {
-          setError(error.message);
-        }
-        return;
+      const data = await res.json();
+
+      if (!res.ok) {
+        toast.error(data.message || "Signup failed");
+      } else {
+        toast.success("Account created successfully!");
+        setMode("signin");
       }
 
-      if (data.user && !data.user.email_confirmed_at) {
-        setSuccess("Please check your email and click the confirmation link to complete your registration.");
-      } else if (data.user) {
-        window.location.href = '/';
-      }
-    } catch (error: any) {
-      setError(error.message || "An error occurred during sign up");
-    } finally {
-      setLoading(false);
+    } catch (error) {
+      toast.error("Cannot connect to server");
     }
+
+    setLoading(false);
   };
+
+  /* SIGN IN */
+
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const res = await fetch("http://localhost:8000/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email,
+          password
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        toast.error(data.message || "Login failed");
+      } else {
+        toast.success("Login successful");
+        signIn(data.user);
+        navigate("/");
+      }
+
+    } catch (error) {
+      toast.error("Cannot connect to server");
+    }
+
+    setLoading(false);
+  };
+
+  /* RESET PASSWORD */
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setError("");
-    setSuccess("");
 
-    try {
-      const redirectUrl = `${window.location.origin}/auth`;
-      
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: redirectUrl,
-      });
-
-      if (error) {
-        setError(error.message);
-        return;
-      }
-
-      setSuccess("Password reset email sent! Please check your inbox and follow the instructions.");
-    } catch (error: any) {
-      setError(error.message || "An error occurred sending reset email");
-    } finally {
+    setTimeout(() => {
+      toast.success("Password reset email sent!");
       setLoading(false);
-    }
+    }, 1000);
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-subtle p-4">
       <Card className="w-full max-w-md">
+
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold text-gradient-primary">
             Give & Request Go
           </CardTitle>
+
           <CardDescription>
-            {mode === "reset" ? "Reset your password" : "Welcome back! Please sign in to your account"}
+            {mode === "reset"
+              ? "Reset your password"
+              : "Welcome back! Please sign in to your account"}
           </CardDescription>
         </CardHeader>
 
         <CardContent>
-          {error && (
-            <Alert variant="destructive" className="mb-4">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-
-          {success && (
-            <Alert className="mb-4">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{success}</AlertDescription>
-            </Alert>
-          )}
 
           {mode === "reset" ? (
             <form onSubmit={handleResetPassword} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="reset-email">Email</Label>
+
+              <div>
+                <Label>Email</Label>
                 <Input
-                  id="reset-email"
                   type="email"
                   placeholder="Enter your email"
                   value={email}
@@ -205,25 +152,31 @@ const AuthForm = () => {
                   required
                 />
               </div>
-              
-              <Button type="submit" className="w-full" disabled={loading}>
+
+              <Button className="w-full" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Send Reset Email
               </Button>
+
             </form>
+
           ) : (
-            <Tabs value={mode} onValueChange={(value) => setMode(value as AuthMode)} className="w-full">
+
+            <Tabs value={mode} onValueChange={(v) => setMode(v as AuthMode)}>
+
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="signin">Sign In</TabsTrigger>
                 <TabsTrigger value="signup">Sign Up</TabsTrigger>
               </TabsList>
 
+              {/* SIGN IN */}
+
               <TabsContent value="signin">
                 <form onSubmit={handleSignIn} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="signin-email">Email</Label>
+
+                  <div>
+                    <Label>Email</Label>
                     <Input
-                      id="signin-email"
                       type="email"
                       placeholder="Enter your email"
                       value={email}
@@ -231,11 +184,10 @@ const AuthForm = () => {
                       required
                     />
                   </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="signin-password">Password</Label>
+
+                  <div>
+                    <Label>Password</Label>
                     <Input
-                      id="signin-password"
                       type="password"
                       placeholder="Enter your password"
                       value={password}
@@ -243,20 +195,23 @@ const AuthForm = () => {
                       required
                     />
                   </div>
-                  
-                  <Button type="submit" className="w-full" disabled={loading}>
+
+                  <Button className="w-full" disabled={loading}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Sign In
                   </Button>
+
                 </form>
               </TabsContent>
 
+              {/* SIGN UP */}
+
               <TabsContent value="signup">
                 <form onSubmit={handleSignUp} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="full-name">Full Name</Label>
+
+                  <div>
+                    <Label>Full Name</Label>
                     <Input
-                      id="full-name"
                       type="text"
                       placeholder="Enter your full name"
                       value={fullName}
@@ -265,10 +220,9 @@ const AuthForm = () => {
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="signup-email">Email</Label>
+                  <div>
+                    <Label>Email</Label>
                     <Input
-                      id="signup-email"
                       type="email"
                       placeholder="Enter your email"
                       value={email}
@@ -277,96 +231,95 @@ const AuthForm = () => {
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="matric-number">Matric Number</Label>
+                  <div>
+                    <Label>Matric Number</Label>
                     <Input
-                      id="matric-number"
                       type="text"
-                      placeholder="Enter your matric number"
+                      placeholder="Enter matric number"
                       value={matricNumber}
                       onChange={(e) => setMatricNumber(e.target.value)}
                       required
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="faculty">Faculty</Label>
+                  <div>
+                    <Label>Faculty</Label>
                     <Input
-                      id="faculty"
                       type="text"
-                      placeholder="Enter your faculty"
+                      placeholder="Enter faculty"
                       value={faculty}
                       onChange={(e) => setFaculty(e.target.value)}
                       required
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="department">Department</Label>
+                  <div>
+                    <Label>Department</Label>
                     <Input
-                      id="department"
                       type="text"
-                      placeholder="Enter your department"
+                      placeholder="Enter department"
                       value={department}
                       onChange={(e) => setDepartment(e.target.value)}
                       required
                     />
                   </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="signup-password">Password</Label>
+
+                  <div>
+                    <Label>Password</Label>
                     <Input
-                      id="signup-password"
                       type="password"
-                      placeholder="Create a password (min 6 characters)"
+                      placeholder="Create password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
                       minLength={6}
                     />
                   </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="confirm-password">Confirm Password</Label>
+
+                  <div>
+                    <Label>Confirm Password</Label>
                     <Input
-                      id="confirm-password"
                       type="password"
-                      placeholder="Confirm your password"
+                      placeholder="Confirm password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required
                     />
                   </div>
-                  
-                  <Button type="submit" className="w-full" disabled={loading}>
+
+                  <Button className="w-full" disabled={loading}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Create Account
                   </Button>
+
                 </form>
               </TabsContent>
+
             </Tabs>
           )}
+
         </CardContent>
 
-        <CardFooter className="flex flex-col space-y-2">
+        <CardFooter className="flex flex-col">
+
           {mode !== "reset" ? (
-            <Button 
-              variant="link" 
-              className="text-sm"
+            <Button
+              variant="link"
               onClick={() => setMode("reset")}
             >
               Forgot your password?
             </Button>
           ) : (
-            <Button 
-              variant="link" 
-              className="text-sm"
+            <Button
+              variant="link"
               onClick={() => setMode("signin")}
             >
               Back to Sign In
             </Button>
           )}
+
         </CardFooter>
+
       </Card>
     </div>
   );

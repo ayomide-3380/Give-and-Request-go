@@ -4,7 +4,6 @@ import { Seo } from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, MapPin, User, Phone, Mail } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import textbooks1 from "@/assets/textbooks-1.jpg";
 import textbooks2 from "@/assets/textbooks-2.jpg";
 import textbooks3 from "@/assets/textbooks-3.jpg";
@@ -113,79 +112,14 @@ const ListingDetail = () => {
     try {
       console.log('🔍 Fetching details for ID:', id, 'Type:', typeof id);
       
-      // First fetch from the secure public donations function
-      const { data: publicData, error: publicError } = await supabase
-        .rpc('get_public_donations');
-
-      if (publicError) throw publicError;
-      
-      console.log('📦 Available donations:', publicData?.map(d => ({id: d.id, title: d.title, type: typeof d.id})));
-
-      // Convert id to number for comparison since donation IDs are integers
-      const numericId = parseInt(id || '0');
-      console.log('🔢 Converting ID to number:', numericId);
-
-      // Find the specific donation by ID
-      const donation = publicData?.find(d => d.id === numericId);
-      console.log('🎯 Looking for donation with numeric ID:', numericId, 'Found:', donation?.title || 'Not found');
-      
-      if (donation) {
-        console.log('✅ Found database donation:', donation.title);
-        // Process the database donation...
+      const sampleItem = sample.find(item => item.id === id);
+      if (sampleItem) {
+        console.log('✅ Found sample item:', sampleItem.title);
+        setItem(sampleItem);
       } else {
-        console.log('🔍 No database donation found, checking sample items...');
-        // Only check sample items if no database donation found
-        const sampleItem = sample.find(item => item.id === id);
-        if (sampleItem) {
-          console.log('✅ Found sample item:', sampleItem.title);
-          setItem(sampleItem);
-          setLoading(false);
-          return;
-        }
-        
-        console.log('❌ No donation found for ID:', id);
+        console.log('❌ No item found for ID:', id);
         setItem(null);
-        setLoading(false);
-        return;
       }
-
-      // Try to get contact info if user owns this donation
-      let contactInfo = { email: '', phone: '', contact: '' };
-      let isOwner = false;
-      
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        
-        if (user && donation.user_id === user.id) {
-          isOwner = true;
-          // User owns this donation, get contact info from secure table
-          const { data: contactData, error: contactError } = await supabase
-            .from('donations')
-            .select('email, phone, contact')
-            .eq('id', donation.id)
-            .eq('user_id', user.id)
-            .maybeSingle();
-          
-          if (!contactError && contactData) {
-            contactInfo = contactData;
-          }
-        }
-      } catch (contactError) {
-        console.log('No contact access for this donation');
-      }
-
-      setItem({
-        id: donation.id.toString(),
-        title: donation.title,
-        desc: donation.description || '',
-        location: donation.location || '',
-        photos: donation.photos || [],
-        poster: {
-          name: isOwner ? 'Your donation' : 'Posted by user',
-          email: contactInfo.email || (isOwner ? 'No email provided' : 'Contact through platform'),
-          phone: contactInfo.phone || (isOwner ? 'No phone provided' : 'Contact through platform')
-        }
-      });
     } catch (error) {
       console.error('Error fetching item:', error);
       setItem(null);

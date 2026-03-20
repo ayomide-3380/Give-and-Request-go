@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, Package, Trash2, Calendar, MapPin } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -35,15 +34,16 @@ const MyDonations = () => {
   }, [user]);
 
   const fetchDonations = async () => {
+    if (!user) return;
+    setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('donations')
-        .select('*')
-        .eq('user_id', user?.id)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      setDonations(data || []);
+      const res = await fetch("http://localhost:8000/donations");
+      if (res.ok) {
+        const allDonations = await res.json();
+        // Filter by current user's email since our mock backend doesn't have a user-specific items endpoint
+        const userDonations = allDonations.filter((d: any) => d.userEmail === user.email);
+        setDonations(userDonations);
+      }
     } catch (error: any) {
       toast({
         title: "Error",
@@ -57,22 +57,23 @@ const MyDonations = () => {
 
   const deleteDonation = async (donationId: number) => {
     try {
-      const { error } = await supabase
-        .from('donations')
-        .delete()
-        .eq('id', donationId);
+      const res = await fetch(`http://localhost:8000/donations/${donationId}`, {
+        method: "DELETE"
+      });
 
-      if (error) throw error;
+      if (!res.ok) {
+        throw new Error("Failed to delete donation on server");
+      }
 
       setDonations(donations.filter(d => d.id !== donationId));
       toast({
         title: "Success",
-        description: "Donation deleted successfully"
+        description: "Donation removed successfully."
       });
     } catch (error: any) {
       toast({
         title: "Error",
-        description: "Failed to delete donation",
+        description: error.message || "Failed to delete donation",
         variant: "destructive"
       });
     }
@@ -167,7 +168,7 @@ const MyDonations = () => {
                   <div className="space-y-2 mb-4">
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Calendar className="h-4 w-4" />
-                      {new Date(donation.created_at).toLocaleDateString()}
+                      {donation.id ? new Date(donation.id).toLocaleDateString() : 'Recently Added'}
                     </div>
                     {donation.location && (
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">

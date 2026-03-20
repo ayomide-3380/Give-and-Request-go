@@ -1,59 +1,76 @@
 import { useState, useEffect, createContext, useContext } from "react";
-import { User, Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+
+// Mock User and Session interfaces
+export interface User {
+  id?: string;
+  email?: string;
+  fullName?: string;
+  matricNumber?: string;
+  faculty?: string;
+  department?: string;
+  phone?: string;
+  bio?: string;
+  profilePicture?: string;
+  role?: "admin" | "user";
+}
+
+export interface Session {
+  access_token: string;
+  user: User;
+}
 
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  signIn: (userData: User) => void;
   signOut: () => Promise<void>;
+  updateUser: (userData: User) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(() => {
+    const savedUser = localStorage.getItem('user');
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+  
+  const [session, setSession] = useState<Session | null>(() => {
+    const savedSession = localStorage.getItem('session');
+    return savedSession ? JSON.parse(savedSession) : null;
+  });
+  
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // Set up auth state listener FIRST
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        setLoading(false);
-      }
-    );
-
-    // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+    setLoading(false);
   }, []);
+
+  const signIn = (userData: User) => {
+    setUser(userData);
+    localStorage.setItem('user', JSON.stringify(userData));
+    const tokenSession = { access_token: 'valid-token', user: userData };
+    setSession(tokenSession);
+    localStorage.setItem('session', JSON.stringify(tokenSession));
+  };
+
+  const updateUser = (userData: User) => {
+    setUser(userData);
+    localStorage.setItem('user', JSON.stringify(userData));
+    if (session) {
+      const tokenSession = { ...session, user: userData };
+      setSession(tokenSession);
+      localStorage.setItem('session', JSON.stringify(tokenSession));
+    }
+  };
 
   const signOut = async () => {
     try {
-      // Clean up auth state
-      localStorage.removeItem('supabase.auth.token');
-      Object.keys(localStorage).forEach((key) => {
-        if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-          localStorage.removeItem(key);
-        }
-      });
-      
-      // Attempt global sign out
-      try {
-        await supabase.auth.signOut({ scope: 'global' });
-      } catch (err) {
-        // Ignore errors
-      }
-      
-      // Force page reload for a clean state
+      setUser(null);
+      setSession(null);
+      localStorage.removeItem('user');
+      localStorage.removeItem('session');
       window.location.href = '/auth';
     } catch (error) {
       console.error('Error signing out:', error);
@@ -61,7 +78,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, signOut }}>
+    <AuthContext.Provider value={{ user, session, loading, signIn, signOut, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

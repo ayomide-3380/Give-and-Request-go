@@ -1,12 +1,52 @@
+import { useState, useEffect } from "react";
 import { Seo } from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Search } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Package, Trash2, Calendar, MapPin, ArrowLeft, Search } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 
 const MyRequests = () => {
-  // Mock data - replace with actual data from Supabase
-  const requests = [];
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [requests, setRequests] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (user) {
+      fetchRequests();
+    }
+  }, [user]);
+
+  const fetchRequests = async () => {
+    try {
+      const res = await fetch("http://localhost:8000/requests");
+      if (res.ok) {
+        const allRequests = await res.json();
+        const userRequests = allRequests.filter((r: any) => r.userEmail === user?.email);
+        setRequests(userRequests);
+      }
+    } catch (error) {
+      console.error("Failed to fetch requests:", error);
+      toast({
+        title: "Error",
+        description: "Failed to fetch your requests",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <main className="container py-12 text-center">
+        <p className="text-muted-foreground">Loading your requests...</p>
+      </main>
+    );
+  }
 
   return (
     <>
@@ -45,8 +85,8 @@ const MyRequests = () => {
             {requests.map((request) => (
               <Card key={request.id} className="overflow-hidden">
                 <CardContent className="p-4">
-                  <h3 className="font-semibold text-lg mb-2">{request.item_title}</h3>
-                  <p className="text-muted-foreground text-sm mb-3">{request.note}</p>
+                  <h3 className="font-semibold text-lg mb-2">{request.title}</h3>
+                  <p className="text-muted-foreground text-sm mb-3">{request.description}</p>
                   <div className="flex justify-between items-center">
                     <span className={`text-sm px-2 py-1 rounded ${
                       request.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
@@ -55,7 +95,11 @@ const MyRequests = () => {
                     }`}>
                       {request.status}
                     </span>
-                    <Button variant="outline" size="sm">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => navigate(`/request-detail/${request.id}`)}
+                    >
                       View Details
                     </Button>
                   </div>

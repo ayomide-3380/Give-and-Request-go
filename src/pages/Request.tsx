@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import RequestForm from "@/components/forms/RequestForm";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,29 +7,22 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Calendar, MapPin, User } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
 interface RequestItem {
-  id: string;
-  note: string | null;
+  id: string | number;
+  title: string;
+  description?: string;
+  category?: string;
+  urgency?: string;
   status: string;
   created_at: string;
-  listing_id: string;
-  requester_id: string;
-  listings: {
-    title: string;
-    description: string | null;
-    category_id: string;
-    location: string | null;
-    images: string[] | null;
-  } | null;
-  profiles: {
-    full_name: string | null;
-  } | null;
+  userEmail: string;
+  requester_name: string;
 }
 
 const Request = () => {
+  const navigate = useNavigate();
   const { toast } = useToast();
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,29 +33,11 @@ const Request = () => {
 
   const fetchRequests = async () => {
     try {
-      const { data, error } = await supabase
-        .from('requests')
-        .select(`
-          id,
-          note,
-          status,
-          created_at,
-          listing_id,
-          requester_id
-        `)
-        .eq('status', 'pending')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      
-      // Transform the data to match our interface
-      const transformedData: RequestItem[] = (data || []).map(item => ({
-        ...item,
-        listings: null,
-        profiles: null
-      }));
-      
-      setRequests(transformedData);
+      const res = await fetch("http://localhost:8000/requests");
+      if (res.ok) {
+        const data = await res.json();
+        setRequests(data);
+      }
     } catch (error: any) {
       toast({
         title: "Error",
@@ -118,7 +94,7 @@ const Request = () => {
                       <div key={request.id} className="border rounded-lg p-4 space-y-3">
                         <div className="flex justify-between items-start">
                           <h3 className="font-semibold text-lg">
-                            {request.listings?.title || 'Item Request'}
+                            {request.title || 'Item Request'}
                           </h3>
                           <Badge 
                             variant={request.status === 'pending' ? 'default' : 'secondary'}
@@ -127,23 +103,17 @@ const Request = () => {
                           </Badge>
                         </div>
                         
-                        {request.note && (
-                          <p className="text-muted-foreground text-sm">
-                            "{request.note}"
-                          </p>
-                        )}
-
-                        {request.listings?.description && (
+                        {request.description && (
                           <p className="text-sm">
-                            {request.listings.description}
+                            {request.description}
                           </p>
                         )}
 
                         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                          {request.profiles?.full_name && (
+                          {request.requester_name && (
                             <div className="flex items-center gap-1">
                               <User className="h-4 w-4" />
-                              {request.profiles.full_name}
+                              {request.requester_name}
                             </div>
                           )}
                           
@@ -151,24 +121,20 @@ const Request = () => {
                             <Calendar className="h-4 w-4" />
                             {new Date(request.created_at).toLocaleDateString()}
                           </div>
-                          
-                          {request.listings?.location && (
-                            <div className="flex items-center gap-1">
-                              <MapPin className="h-4 w-4" />
-                              {request.listings.location}
-                            </div>
-                          )}
                         </div>
 
-                        {request.listings?.images && request.listings.images.length > 0 && (
-                          <img 
-                            src={request.listings.images[0]} 
-                            alt={request.listings.title}
-                            className="w-full h-32 object-cover rounded-lg"
-                          />
+                        {request.id && (
+                          <div className="text-xs text-muted-foreground italic">
+                            Request ID: {request.id}
+                          </div>
                         )}
 
-                        <Button variant="outline" size="sm" className="w-full">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="w-full"
+                          onClick={() => navigate(`/request-detail/${request.id}`)}
+                        >
                           View Details
                         </Button>
                       </div>

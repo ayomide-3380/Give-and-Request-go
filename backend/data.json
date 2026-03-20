@@ -1,0 +1,23 @@
+{
+  "users": [
+    {
+      "fullName": "Ayomide",
+      "email": "alaoayomide700@gmail.com",
+      "matricNumber": "1234",
+      "faculty": "science",
+      "department": "ADSE",
+      "password": "1234567890"
+    },
+    {
+      "fullName": "System Administrator",
+      "email": "admin@giveandrequest.go",
+      "password": "adminp@ssword",
+      "role": "admin",
+      "matricNumber": "000000",
+      "faculty": "Administration",
+      "department": "System Control"
+    }
+  ],
+  "donations": [],
+  "requests": []
+}

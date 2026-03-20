@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import textbooks1 from "@/assets/textbooks-1.jpg";
 import textbooks2 from "@/assets/textbooks-2.jpg";
 import textbooks3 from "@/assets/textbooks-3.jpg";
@@ -91,25 +90,29 @@ const Listings = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [donations, setDonations] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    const fetchDonations = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch("http://localhost:8000/donations");
+        if (res.ok) {
+          const data = await res.json();
+          setDonations(data);
+        } else {
+          const textError = await res.text();
+          console.error("Failed to fetch donations. Server returned:", textError);
+        }
+      } catch (error) {
+        console.error("Failed to fetch donations:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchDonations();
   }, []);
-
-  const fetchDonations = async () => {
-    try {
-      const { data, error } = await supabase
-        .rpc('get_public_donations');
-
-      if (error) throw error;
-      setDonations(data || []);
-    } catch (error) {
-      console.error('Error fetching donations:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleItemClick = (itemId: string) => {
     navigate(`/listing/${itemId}`);

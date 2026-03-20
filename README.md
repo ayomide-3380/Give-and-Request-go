@@ -1,73 +1,127 @@
-# Welcome to your Lovable project
+# Give & Request Go
 
-## Project info
+A community exchange platform for donating and requesting academic items. Connect with your local community to share resources and reduce waste.
 
-**URL**: https://lovable.dev/projects/9c6ef85e-88d9-46e8-ad80-cf068ea77eff
+## 📚 About
 
-## How can I edit this code?
+Give & Request Go is a modern web application that facilitates community sharing of academic and study-related items. Whether you have textbooks you no longer need or are looking for specific lab equipment, this platform connects generous donors with those in need.
 
-There are several ways of editing your application.
+## ✨ Features
 
-**Use Lovable**
+### 🎁 **Donation System**
+- List items you want to give away
+- Upload multiple photos per item
+- Categorize donations for easy discovery
+- Track your donation history
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/9c6ef85e-88d9-46e8-ad80-cf068ea77eff) and start prompting.
+### 🙋 **Request System**
+- Post requests for items you need
+- Browse and respond to community requests
+- Manage your active requests
 
-Changes made via Lovable will be committed automatically to this repo.
+### 🔍 **Smart Browsing**
+- Filter items by category
+- Search functionality
+- Detailed item views with multiple photos
+- Location-based listings
 
-**Use your preferred IDE**
+### 👤 **User Management**
+- Secure authentication with Supabase
+- Personal profile management
+- View your donations and requests
+- Responsive mobile-friendly design
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## 🎯 Categories
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+The platform focuses on academic and study materials:
+- Books & Textbooks
+- Calculators
+- Lab Equipment
+- Lecture Notes
+- Reference Materials
+- Study Materials
+- Writing Tools
 
-Follow these steps:
+## 🛠 Technology Stack
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+### Frontend
+- **React 18** - Modern UI library
+- **TypeScript** - Type-safe development
+- **Vite** - Fast build tool and dev server
+- **Tailwind CSS** - Utility-first CSS framework
+- **shadcn/ui** - Beautiful, accessible components
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+### Backend & Database
+- **Supabase** - Backend-as-a-Service
+- **PostgreSQL** - Robust database
+- **Row Level Security** - Data protection
 
-# Step 3: Install the necessary dependencies.
-npm i
+### Key Libraries
+- **React Router DOM** - Client-side routing
+- **React Hook Form** - Form management
+- **React Query** - Data fetching and caching
+- **Lucide React** - Beautiful icons
+- **React Helmet Async** - SEO optimization
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+## 🚀 Getting Started
 
-**Edit a file directly in GitHub**
+### Prerequisites
+- Node.js (v16 or higher)
+- npm or yarn package manager
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### Installation
 
-**Use GitHub Codespaces**
+1. **Clone the repository**
+   ```bash
+   git clone <YOUR_GIT_URL>
+   cd give-request-go
+   ```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-## What technologies are used for this project?
+3. **Start development server**
+   ```bash
+   npm run dev
+   ```
 
-This project is built with:
+4. **Open your browser**
+   Navigate to `http://localhost:8080`
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+   ### Environment Setup
+The application is pre-configured with Supabase. No additional environment variables are required for local development.
 
-## How can I deploy this project?
+## 📱 Usage
 
-Simply open [Lovable](https://lovable.dev/projects/9c6ef85e-88d9-46e8-ad80-cf068ea77eff) and click on Share -> Publish.
+1. **Sign Up/Login** - Create an account or sign in
+2. **Browse Items** - Explore available donations in the Listings page
+3. **Donate Items** - Use the Donate page to list items you want to give away
+4. **Request Items** - Post requests for items you need
+5. **Manage Profile** - View and manage your donations and requests
 
-## Can I connect a custom domain to my Lovable project?
+## 🎨 Design System
 
-Yes, you can!
+The application uses a cohesive design system with:
+- Semantic color tokens
+- Consistent spacing and typography
+- Dark/light mode support
+- Responsive breakpoints
+- Accessible components
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## 📊 SEO & Performance
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+- Optimized meta tags and structured data
+- Image lazy loading
+- Responsive design
+- Clean, crawlable URLs
+- Performance-optimized builds
+
+## 🔒 Security
+
+- Row Level Security (RLS) policies
+- Secure authentication flow
+- Protected API endpoints
+- Input validation and sanitization
+
